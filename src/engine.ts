@@ -1,11 +1,12 @@
 export type Product={id:string;collectionIds:string[];tags:string[];vendor:string;price:number;compareAt?:number;stock:number;variantId?:string};
 export type Context={country:string;locale:string;now:number};
-export type Rule={id:string;enabled:boolean;text:string;translations?:Record<string,string>;productIds?:string[];collectionIds?:string[];tags?:string[];vendors?:string[];variantIds?:string[];countries?:string[];minPrice?:number;maxPrice?:number;maxStock?:number;onSale?:boolean;startsAt?:number;endsAt?:number;priority:number;style:{color:string;background:string;position:string;icon?:string;image?:string}};
+export type Rule={id:string;enabled:boolean;text:string;translations?:Record<string,string>;productIds?:string[];collectionIds?:string[];tags?:string[];tagMode?:"any"|"all";excludedTags?:string[];vendors?:string[];variantIds?:string[];countries?:string[];minPrice?:number;maxPrice?:number;maxStock?:number;onSale?:boolean;startsAt?:number;endsAt?:number;priority:number;style:{color:string;background:string;position:string;icon?:string;image?:string}};
 export function matches(r:Rule,p:Product,c:Context):boolean{
- return r.enabled && (r.startsAt===undefined||c.now>=r.startsAt)&&(r.endsAt===undefined||c.now<r.endsAt)
+ return r.enabled && Number.isFinite(c.now) && (r.startsAt===undefined||Number.isFinite(r.startsAt)) && (r.endsAt===undefined||Number.isFinite(r.endsAt)) && (r.startsAt===undefined||r.endsAt===undefined||r.startsAt<r.endsAt) && (r.startsAt===undefined||c.now>=r.startsAt)&&(r.endsAt===undefined||c.now<r.endsAt)
  &&(!r.productIds?.length||r.productIds.includes(p.id))
  &&(!r.collectionIds?.length||r.collectionIds.some(x=>p.collectionIds.includes(x)))
- &&(!r.tags?.length||r.tags.some(x=>p.tags.includes(x)))
+ &&(!r.tags?.length||(r.tagMode==="all"?r.tags.every(x=>p.tags.includes(x)):r.tags.some(x=>p.tags.includes(x))))
+ &&(!r.excludedTags?.some(x=>p.tags.includes(x)))
  &&(!r.vendors?.length||r.vendors.includes(p.vendor))
  &&(!r.variantIds?.length||!!p.variantId&&r.variantIds.includes(p.variantId))
  &&(!r.countries?.length||r.countries.includes(c.country))
