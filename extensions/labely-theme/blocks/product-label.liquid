@@ -1,18 +1,58 @@
-{% assign item = block.settings.product | default: product %}
-{% assign labels = item.metafields.vedoy_labely.labels.value %}
-{% if labels != blank %}
-<div class="labely-labels" {{ block.shopify_attributes }}>
-{% for label in labels %}
-{% assign now = 'now' | date: '%s' | plus: 0 %}
-{% assign start = label.start | default: 0 | plus: 0 %}
-{% assign finish = label.end | default: 4102444800 | plus: 0 %}
-{% if now >= start and now < finish %}
-<span class="labely-badge">{{ label.text | escape }}</span>
-{% if label.credit %}<small>Labeled by Vedoy</small>{% endif %}
-{% endif %}
-{% endfor %}
+{% liquid
+ assign item = block.settings.product | default: product
+ assign labels = item.metafields.vedoy_labely.labels.value
+ assign config = shop.metafields.vedoy_labely.automations.value
+ assign plan = shop.metafields.vedoy_labely.plan.value | default: 'free'
+ assign rating = item.metafields.reviews.rating.value.rating | plus: 0
+ assign review_count = item.metafields.reviews.rating_count.value | plus: 0
+ assign has_reviews = false
+ if item.metafields.reviews.rating != blank and item.metafields.reviews.rating_count != blank
+  assign has_reviews = true
+ endif
+%}
+{% if item != blank %}
+<div class="labely-labels" role="group" aria-label="Product labels" {{ block.shopify_attributes }}>
+  {% if labels != blank %}
+    {% for label in labels limit: 12 %}
+      {% assign now_epoch = 'now' | date: '%s' | plus: 0 %}
+      {% assign start_epoch = label.start | default: 0 | plus: 0 %}
+      {% assign end_epoch = label.end | default: 4102444800 | plus: 0 %}
+      {% if now_epoch >= start_epoch and now_epoch < end_epoch %}
+        <span class="labely-badge">
+          {% if label.image != blank %}<img src="{{ label.image | escape }}" alt="" loading="lazy" width="20" height="20">{% endif %}
+          {{ label.text | escape }}
+        </span>
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+  {% if has_reviews and review_count > 0 %}
+    {% if config.customer_favorite %}
+      {% assign min_rating = config.favoriteMinRating | default: 4.5 | plus: 0 %}
+      {% assign min_reviews = config.favoriteMinReviews | default: 10 | plus: 0 %}
+      {% if rating >= min_rating and review_count >= min_reviews %}<span class="labely-badge labely-badge--review">Customer favorite</span>{% endif %}
+    {% endif %}
+    {% if config.top_rated %}
+      {% assign min_rating = config.topMinRating | default: 4.8 | plus: 0 %}
+      {% assign min_reviews = config.topMinReviews | default: 20 | plus: 0 %}
+      {% if rating >= min_rating and review_count >= min_reviews %}<span class="labely-badge labely-badge--review">Top rated</span>{% endif %}
+    {% endif %}
+  {% endif %}
+  {% if plan == 'plus' %}
+    {% if config.low_stock and item.available and item.variants.first.inventory_management == 'shopify' %}
+      {% assign threshold = config.lowStockThreshold | default: 5 | plus: 0 %}
+      {% if item.total_inventory > 0 and item.total_inventory <= threshold %}<span class="labely-badge labely-badge--stock">Almost sold out</span>{% endif %}
+    {% endif %}
+    {% if config.new_arrival %}
+      {% assign current_epoch = 'now' | date: '%s' | plus: 0 %}
+      {% assign created_epoch = item.created_at | date: '%s' | plus: 0 %}
+      {% assign age_limit = config.newArrivalDays | default: 14 | times: 86400 %}
+      {% assign age = current_epoch | minus: created_epoch %}
+      {% if age >= 0 and age < age_limit %}<span class="labely-badge">New arrival</span>{% endif %}
+    {% endif %}
+    {% if config.on_sale and item.compare_at_price > item.price %}<span class="labely-badge">On sale</span>{% endif %}
+  {% endif %}
 </div>
 {% endif %}
 {% schema %}
-{"name":"Product labels","target":"section","stylesheet":"labely.css","settings":[{"type":"product","id":"product","label":"Product","autofill":true}]}
+{"name":"Labeled by Vedoy","target":"section","stylesheet":"labely.css","settings":[{"type":"product","id":"product","label":"Product","autofill":true}]}
 {% endschema %}

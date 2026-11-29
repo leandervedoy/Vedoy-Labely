@@ -1,1 +1,6 @@
-.labely-labels{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.labely-badge{display:inline-flex;padding:.35em .8em;border-radius:999px;background:#174d38;color:white;font-size:.875em;font-weight:600}.labely-labels small{font-size:.7em;opacity:.8}
+.labely-labels{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;max-width:100%}
+.labely-badge{display:inline-flex;gap:.35em;align-items:center;justify-content:center;padding:.32em .75em;border-radius:999px;background:#173d32;color:#fff;font-size:.8125rem;font-weight:600;line-height:1.35;max-width:100%;overflow-wrap:anywhere}
+.labely-badge--review{background:#1d5f56}.labely-badge--stock{background:#8b4523}
+.labely-badge img{width:1.2em;height:1.2em;object-fit:contain}
+.labely-labels small{font-size:.7rem;opacity:.8}
+@media(prefers-reduced-motion:reduce){.labely-labels *{animation:none!important;transition:none!important}}
