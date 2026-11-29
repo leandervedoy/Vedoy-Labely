@@ -1,0 +1,25 @@
+client_id = "REPLACE_WITH_SHOPIFY_APP_CLIENT_ID"
+name = "Labeled by Vedoy"
+application_url = "https://your-app.example"
+embedded = true
+handle = "labeled-by-vedoy"
+
+[access_scopes]
+scopes = "read_products,write_products"
+
+[auth]
+redirect_urls = ["https://your-app.example/auth/callback"]
+
+[webhooks]
+api_version = "2026-10"
+
+[[webhooks.subscriptions]]
+topics = ["app/uninstalled"]
+uri = "/webhooks/app/uninstalled"
+
+[[webhooks.subscriptions]]
+topics = ["app/scopes_update"]
+uri = "/webhooks/app/scopes_update"
+
+[build]
+automatically_update_urls_on_dev = true
