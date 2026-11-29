@@ -1,0 +1,16 @@
+{
+  "name": "vedoy-labely",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "dev": "shopify app dev",
+    "deploy": "shopify app deploy"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "devDependencies": {
+    "@shopify/cli": "3.84.1"
+  }
+}
