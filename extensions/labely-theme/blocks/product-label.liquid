@@ -1,0 +1,18 @@
+{% assign item = block.settings.product | default: product %}
+{% assign labels = item.metafields.vedoy_labely.labels.value %}
+{% if labels != blank %}
+<div class="labely-labels" {{ block.shopify_attributes }}>
+{% for label in labels %}
+{% assign now = 'now' | date: '%s' | plus: 0 %}
+{% assign start = label.start | default: 0 | plus: 0 %}
+{% assign finish = label.end | default: 4102444800 | plus: 0 %}
+{% if now >= start and now < finish %}
+<span class="labely-badge">{{ label.text | escape }}</span>
+{% if label.credit %}<small>Labeled by Vedoy</small>{% endif %}
+{% endif %}
+{% endfor %}
+</div>
+{% endif %}
+{% schema %}
+{"name":"Product labels","target":"section","stylesheet":"labely.css","settings":[{"type":"product","id":"product","label":"Product","autofill":true}]}
+{% endschema %}
